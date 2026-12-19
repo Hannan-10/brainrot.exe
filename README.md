@@ -9,7 +9,24 @@ While you do the move correctly, its audio plays on repeat.
 | 2 | **6-7** | One hand goes up while the other comes down, then switch | up/down switches |
 | 3 | **GO SCUBA** | Left hand pinches your nose, right hand waves the aura toward your face | aura points (100 per second) |
 
-## Run
+## Web version (`web/`)
+
+The browser version runs fully on the player's device: MediaPipe Pose runs in the browser
+and the camera feed never leaves the page. It works on desktop and phones, and the guide
+for each move is an animated stick figure.
+
+Run it locally (the camera needs `localhost` or `https`):
+
+```bash
+cd web
+python -m http.server 8000
+# open http://localhost:8000
+```
+
+`web/` is a static site with no build step, so any static host can serve it (GitHub Pages,
+Netlify, Cloudflare Pages). Move logic lives in `web/js/moves.js` and mirrors `brainrot/moves/*.py`.
+
+## Desktop version (Python)
 
 ```bash
 pip install -r requirements.txt
