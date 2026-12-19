@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>brainrot.exe</title>
+  <meta name="description" content="Webcam meme-move game: HUZ HUZ HUZ, 6-7 and GO SCUBA. Runs fully in your browser.">
+  <meta name="theme-color" content="#0b0914">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <!-- ============ MENU ============ -->
+  <section id="menu" class="screen is-active">
+    <header class="menu-head">
+      <p class="eyebrow">Select your brainrot</p>
+      <h1 class="logo">brainrot.exe</h1>
+      <p class="sub">Pick a move. The camera opens. You get <b id="secs-label">15</b> seconds.</p>
+    </header>
+    <div class="cards" id="cards"></div>
+    <footer class="menu-foot">
+      <span id="model-status" class="status"><i></i>Loading AI model…</span>
+      <span class="dot-sep">·</span>
+      <span>Press 1 / 2 / 3 or tap a card</span>
+      <span class="dot-sep hide-sm">·</span>
+      <span class="hide-sm">F fullscreen</span>
+      <span class="dot-sep">·</span>
+      <span>🔒 Your camera never leaves your device</span>
+    </footer>
+  </section>
+
+  <!-- ============ LOADING ============ -->
+  <section id="loading" class="screen">
+    <div class="spinner"><i></i><i></i><i></i></div>
+    <p id="loading-text">Opening camera…</p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div class="shade-top"></div>
+    <div class="shade-bottom"></div>
+    <div class="edge-glow"></div>
+
+    <div class="hud">
+      <div class="pill move-pill">
+        <span class="move-dot"></span><span id="hud-title">HUZ HUZ HUZ</span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="score">
+        <div id="score-num" class="score-num">0</div>
+        <div id="score-label" class="score-label">HUZ</div>
+      </div>
+
+      <div class="timer">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="50"/>
+          <circle id="timer-arc" class="arc" cx="60" cy="60" r="50"/>
+        </svg>
+        <div class="timer-txt"><b id="timer-num">15</b><small>SEC</small></div>
+      </div>
+
+      <ol id="steps" class="steps"></ol>
+
+      <div id="hint" class="hint">Step into the frame</div>
+
+      <div class="guide-card">
+        <span class="guide-label">DO THIS</span>
+        <canvas id="guide-canvas" width="380" height="480"></canvas>
+      </div>
+
+      <button id="exit-btn" class="exit-btn" title="Back to menu (Esc)">✕</button>
+    </div>
+
+    <div id="pop" class="pop"></div>
+
+    <div id="countdown" class="countdown">
+      <p class="eyebrow">Get ready</p>
+      <div id="count-num" class="count-num">3</div>
+    </div>
+
+    <div id="results" class="results">
+      <div class="result-card">
+        <p class="eyebrow">Time's up</p>
+        <h2 id="res-title" class="res-title">HUZ HUZ HUZ</h2>
+        <div id="res-score" class="res-score">0</div>
+        <p id="res-label" class="res-label">HUZ</p>
+        <div id="res-rank" class="rank">NPC behaviour</div>
+        <div class="res-btns">
+          <button id="again-btn" class="btn primary">Next player <kbd>R</kbd></button>
+          <button id="menu-btn" class="btn ghost">Menu <kbd>M</kbd></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ERROR ============ -->
+  <section id="error" class="screen">
+    <div class="error-card">
+      <h2 id="err-title">No camera found</h2>
+      <p id="err-body">Allow camera access and try again.</p>
+      <button id="err-btn" class="btn ghost">Back to menu</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
