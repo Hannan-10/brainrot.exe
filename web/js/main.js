@@ -161,12 +161,59 @@ function startRound() {
   stopAudio();
   body = null;
   shownScore = null; shownPop = move.popTime; shownCount = null;
+  snapTaken = false; lastSnap = 0;
   game.classList.remove("ended", "active");
   $("results").classList.remove("show");
   $("countdown").classList.add("show");
   if (video.paused && video.srcObject) video.play().catch(() => {});
   state = "countdown";
   stateT = lastT = performance.now() / 1000;
+}
+
+// ------------------------------------------------------------------ results extras
+const snapCanvas = $("res-snap"), sctx = snapCanvas.getContext("2d");
+let snapTaken = false, lastSnap = 0;
+const CAPTIONS = ["NPC spotted", "caught in 4K", "main character", "certified legend"];
+
+/** Freeze the current camera frame (mirrored, like the live view) with the skeleton on top. */
+function takeSnap() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return;
+  const W = snapCanvas.width, H = snapCanvas.height;
+  const s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
+  sctx.save();
+  sctx.translate(W, 0); sctx.scale(-1, 1);
+  sctx.drawImage(video, ox, oy, vw * s, vh * s);
+  sctx.restore();
+  if (body) {
+    const P = (n) => { const p = body.p(n); return [p[0] * s + ox, p[1] * s + oy]; };
+    sctx.lineCap = "round"; sctx.lineWidth = 4;
+    sctx.strokeStyle = move.color; sctx.shadowColor = move.color; sctx.shadowBlur = 12;
+    sctx.beginPath();
+    for (const [a, b] of SKELETON) {
+      if (body.visible(a, 0.3) && body.visible(b, 0.3)) { sctx.moveTo(...P(a)); sctx.lineTo(...P(b)); }
+    }
+    sctx.stroke();
+    sctx.shadowBlur = 0;
+  }
+  snapTaken = true;
+}
+
+function confetti() {
+  const box = $("confetti");
+  box.innerHTML = "";
+  const colors = [move.color, "#ffd65a", "#ffffff", "#ff50aa", "#3ce88c"];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("i");
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
+    c.style.setProperty("--rot", `${(Math.random() - 0.5) * 1440}deg`);
+    c.style.animationDuration = `${2.4 + Math.random() * 2.2}s`;
+    c.style.animationDelay = `${Math.random() * 0.9}s`;
+    if (i % 3 === 0) { c.style.width = "8px"; c.style.height = "8px"; c.style.borderRadius = "50%"; }
+    box.appendChild(c);
+  }
 }
 
 function endRound() {
@@ -179,6 +226,13 @@ function endRound() {
   $("res-label").textContent = move.scoreLabel;
   $("res-rank").textContent = move.rank();
   $("res-score").textContent = "0";
+  if (!snapTaken) takeSnap();
+  const tier = move.ranks.reduce((t, [min], i) => (move.score >= min ? i : t), 0);
+  $("res-caption").textContent = CAPTIONS[Math.min(tier, CAPTIONS.length - 1)];
+  const bg = $("res-bg");
+  bg.style.backgroundImage = `url("${move.image}")`;
+  bg.style.backgroundPosition = move.imagePos || "center";
+  if (move.score > 0) confetti(); else $("confetti").innerHTML = "";
   $("results").classList.add("show");
 }
 
@@ -285,6 +339,7 @@ function frame() {
     move.update(body, now, dt, true);
     const active = move.isActive(now);
     setAudio(active);
+    if (active && now - lastSnap > 0.8) { lastSnap = now; takeSnap(); }
     game.classList.toggle("active", active);
     setTimer(remaining);
     if (move.popTime !== shownPop) {

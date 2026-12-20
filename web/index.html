@@ -87,15 +87,23 @@
     </div>
 
     <div id="results" class="results">
+      <div id="res-bg" class="res-bg"></div>
+      <div id="confetti" class="confetti"></div>
       <div class="result-card">
-        <p class="eyebrow">Time's up</p>
-        <h2 id="res-title" class="res-title">HUZ HUZ HUZ</h2>
-        <div id="res-score" class="res-score">0</div>
-        <p id="res-label" class="res-label">HUZ</p>
-        <div id="res-rank" class="rank">NPC behaviour</div>
-        <div class="res-btns">
-          <button id="again-btn" class="btn primary">Next player <kbd>R</kbd></button>
-          <button id="menu-btn" class="btn ghost">Menu <kbd>M</kbd></button>
+        <figure class="snap">
+          <canvas id="res-snap" width="400" height="500"></canvas>
+          <figcaption id="res-caption">caught in 4K</figcaption>
+        </figure>
+        <div class="res-info">
+          <p class="times-up">TIME'S UP!</p>
+          <h2 id="res-title" class="res-title">HUZ HUZ HUZ</h2>
+          <div id="res-score" class="res-score">0</div>
+          <p id="res-label" class="res-label">HUZ</p>
+          <div id="res-rank" class="rank">NPC behaviour</div>
+          <div class="res-btns">
+            <button id="again-btn" class="btn primary">Next player <kbd>R</kbd></button>
+            <button id="menu-btn" class="btn ghost">Menu <kbd>M</kbd></button>
+          </div>
         </div>
       </div>
     </div>
