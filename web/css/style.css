@@ -85,6 +85,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   display: block; width: 100%; aspect-ratio: 19 / 17; border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--accent) 22%, #14101f), #0c0a14);
 }
+.card .media { position: relative; border-radius: 18px; overflow: hidden; }
+.card .photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .8s ease, transform .8s ease;
+}
+.card:hover .photo { transform: scale(1.04); }
+#menu.skeletons .card .photo { opacity: 0; transform: scale(1.08); pointer-events: none; }
 .card .strip { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--accent); margin: 18px 8px 12px; }
 .card h3 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; margin: 0 8px; }
 .card p { color: var(--muted); font-size: 16px; margin: 6px 8px 0; }
@@ -281,7 +288,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @media (max-width: 760px) {
   .cards { grid-template-columns: 1fr; max-width: 420px; }
   .card { display: grid; grid-template-columns: 130px 1fr; grid-template-rows: auto auto 1fr; column-gap: 14px; align-items: start; padding: 10px; }
-  .card canvas { grid-row: 1 / 4; aspect-ratio: 19 / 20; }
+  .card .media { grid-row: 1 / 4; }
+  .card canvas { aspect-ratio: 19 / 20; }
   .card .strip { margin: 10px 0 8px; }
   .card h3, .card p, .card .play { margin-left: 0; }
   .card .play { opacity: 1; transform: none; }
