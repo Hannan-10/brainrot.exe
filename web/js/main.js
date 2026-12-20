@@ -47,22 +47,29 @@ function stopAudio() {
 
 // ------------------------------------------------------------------ model (preload in background)
 const status = $("model-status");
-const trackerReady = PoseTracker.create((f) => {
-  const msg = `Loading AI model… ${Math.round(f * 100)}%`;
-  status.lastChild.textContent = msg;
-  if (state === "loading" && !tracker) $("loading-text").textContent = msg;
-}).then((t) => {
-  tracker = t;
-  status.className = "status ready";
-  status.lastChild.textContent = "AI model ready";
-  return t;
-}).catch((e) => {
-  console.error(e);
-  status.className = "status failed";
-  status.lastChild.textContent = "AI model failed to load";
-  throw e;
-});
-trackerReady.catch(() => {});
+let trackerReady, loadError = null;
+function loadTracker() {   // re-callable: a failed load is retried on the next card click
+  loadError = null;
+  status.className = "status";
+  trackerReady = PoseTracker.create((f) => {
+    const msg = `Loading AI model… ${Math.round(f * 100)}%`;
+    status.lastChild.textContent = msg;
+    if (state === "loading" && !tracker) $("loading-text").textContent = msg;
+  }).then((t) => {
+    tracker = t;
+    status.className = "status ready";
+    status.lastChild.textContent = "AI model ready";
+    return t;
+  }).catch((e) => {
+    console.error(e);
+    loadError = e;
+    status.className = "status failed";
+    status.lastChild.textContent = "AI model failed to load (tap a card to retry)";
+    throw e;
+  });
+  trackerReady.catch(() => {});
+}
+loadTracker();
 
 // ------------------------------------------------------------------ menu
 $("secs-label").textContent = SESSION_SECONDS;
@@ -119,8 +126,9 @@ async function select(i) {
   show("loading");
 
   $("loading-text").textContent = tracker ? "Opening camera…" : "Loading AI model…";
-  try { await trackerReady; } catch {
-    return fail("AI model didn't load", "Check your internet connection and reload the page.");
+  if (loadError) loadTracker();
+  try { await trackerReady; } catch (e) {
+    return fail("AI model didn't load", `Check your internet connection and try again. (${e?.message || e})`);
   }
 
   $("loading-text").textContent = "Opening camera…";
