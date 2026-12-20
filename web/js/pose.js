@@ -6,6 +6,7 @@ import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@m
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm";
 // Self-hosted copy of Google's pose_landmarker_full (float16) model.
 const MODEL = new URL("../assets/models/pose_landmarker_full.task", import.meta.url).href;
+const MODEL_BYTES = 9398198;   // uncompressed size, for the progress bar
 
 export const LM = {
   nose: 0,
@@ -64,18 +65,25 @@ export class Body {
 async function fetchModel(onProgress) {
   const res = await fetch(MODEL);
   if (!res.ok) throw new Error(`Model download failed (${res.status})`);
-  const total = Number(res.headers.get("content-length")) || 0;
-  if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+  if (!res.body) return new Uint8Array(await res.arrayBuffer());
+  // Hosts like GitHub Pages gzip the file: content-length is then the compressed size,
+  // while the stream yields uncompressed bytes. Use the real size for progress in that case.
+  const compressed = !!res.headers.get("content-encoding");
+  const total = (!compressed && Number(res.headers.get("content-length"))) || MODEL_BYTES;
   const reader = res.body.getReader();
-  const buf = new Uint8Array(total);
+  const chunks = [];
   let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    buf.set(value, got);
+    chunks.push(value);
     got += value.length;
-    onProgress?.(got / total);
+    onProgress?.(Math.min(got / total, 0.99));
   }
+  const buf = new Uint8Array(got);
+  let off = 0;
+  for (const c of chunks) { buf.set(c, off); off += c.length; }
+  onProgress?.(1);
   return buf;
 }
 
