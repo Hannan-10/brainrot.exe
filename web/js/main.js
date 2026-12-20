@@ -70,15 +70,28 @@ const cards = MOVES.map((m, i) => {
   const b = document.createElement("button");
   b.className = "card";
   b.style.setProperty("--accent", m.color);
-  b.innerHTML = `<canvas></canvas><span class="strip"></span><h3>${m.title}</h3>
+  b.innerHTML = `<div class="media"><canvas></canvas><img class="photo" src="${m.image}" style="object-position:${m.imagePos || 'center'}" alt="${m.title}"></div>
+    <span class="strip"></span><h3>${m.title}</h3>
     <p>${m.tagline}</p><span class="play">TAP TO PLAY →</span><span class="key">${m.key}</span>`;
   b.addEventListener("click", () => select(i));
   $("cards").appendChild(b);
   return b;
 });
 
+// Menu cards show the real photos first, then switch to the animated stick figures.
+const PHOTO_SECONDS = 10;
+let photoTimer = 0;
+function showPhotos() {
+  const menu = $("menu");
+  menu.classList.remove("skeletons");
+  clearTimeout(photoTimer);
+  photoTimer = setTimeout(() => menu.classList.add("skeletons"), PHOTO_SECONDS * 1000);
+}
+showPhotos();
+
 function show(id) {
   for (const s of document.querySelectorAll(".screen")) s.classList.toggle("is-active", s.id === id);
+  if (id === "menu") showPhotos();
 }
 
 function fitCanvas(c) {
