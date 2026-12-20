@@ -40,6 +40,7 @@ export class HuzHuzHuz extends Move {
   title = "HUZ HUZ HUZ";
   tagline = "Cross your arms into an X";
   audio = "assets/audio/huz_huz_huz.mp3";
+  image = "assets/images/huz_huz_huz.jpg";
   color = "#ff8c28";
   steps = ["Cross your forearms into an X on your chest", "Open them wide, then cross again", "One arm at a time works too"];
   scoreLabel = "HUZ";
@@ -89,6 +90,8 @@ export class SixSeven extends Move {
   title = "6-7";
   tagline = "Alternate hands up and down";
   audio = "assets/audio/six_seven.mp3";
+  image = "assets/images/six_seven.jpg";
+  imagePos = "center 12%";
   color = "#28d2ff";
   steps = ["Both hands out in front, palms up", "ONE hand goes up while the OTHER comes down", "Switch back and forth: six... seven..."];
   scoreLabel = "BEATS";
@@ -132,6 +135,7 @@ export class Scuba extends Move {
   title = "GO SCUBA";
   tagline = "Hold your nose, farm the aura";
   audio = "assets/audio/scuba.mp3";
+  image = "assets/images/scuba.jpg";
   color = "#ff50aa";
   steps = ["LEFT hand pinches your nose", "RIGHT hand up, waft the aura toward your face", "Keep it going to farm aura points"];
   scoreLabel = "AURA";
